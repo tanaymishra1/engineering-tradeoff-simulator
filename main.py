@@ -17,6 +17,8 @@ Weights = dict[str, float]
 
 # property, operator, limit
 Constraint = tuple[str, str, float]
+PROPERTIES = ("speed", "torque", "cost")
+OPERATORS = (">=", "<=")
 
 
 def read_number(prompt: str) -> float:
@@ -76,6 +78,26 @@ def read_weights() -> Weights:
         "torque": torque_weight / total_weight,
         "cost": cost_weight / total_weight,
     }
+
+
+def read_choice(prompt: str, options: tuple[str, ...]) -> str:
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer in options:
+            return answer
+        print(f"Please type one of: {', '.join(options)}.")
+
+
+def read_constraints() -> tuple[Constraint, ...]:
+    constraints: list[Constraint] = []
+    print("\nYou can add rules a design must meet, like cost <= 6.")
+    while read_choice("Add a constraint? (y/n): ", ("y", "n")) == "y":
+        prop = read_choice("Property (speed, torque, cost): ", PROPERTIES)
+        operator = read_choice("Operator (>= or <=): ", OPERATORS)
+        limit = user_input(f"Limit ({LOW}-{HIGH}): ")
+        constraints.append((prop, operator, limit))
+        print(f"Added: {label(constraints[-1])}")
+    return tuple(constraints)
 
 
 def score_range(weights: Weights) -> tuple[float, float]:
@@ -204,7 +226,11 @@ def main() -> None:
     print("\nNormalized Weights Applied:")
     print(f" Speed: {round(weights['speed'], 2)}")
     print(f" Torque: {round(weights['torque'], 2)}")
-    print(f" Cost: {round(weights['cost'], 2)}\n")
+    print(f" Cost: {round(weights['cost'], 2)}")
+
+    # user rules
+    constraints = read_constraints()
+    print()
 
     # designs
     designs: list[Design] = []
@@ -218,7 +244,7 @@ def main() -> None:
         torque = user_input(f"Enter torque rating ({LOW}-{HIGH}): ")
         cost = user_input(f"Enter cost rating ({LOW}-{HIGH}): ")
 
-        designs.append(Design(name, speed, torque, cost, weights))
+        designs.append(Design(name, speed, torque, cost, weights, constraints))
 
     # results
     if amount_of_designs == 1:

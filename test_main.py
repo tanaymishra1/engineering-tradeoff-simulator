@@ -1,6 +1,16 @@
 import pytest
 
-from main import Design, label, meets, ordinal, rank, read_number, score_range
+from main import (
+    Design,
+    label,
+    main,
+    meets,
+    ordinal,
+    rank,
+    read_constraints,
+    read_number,
+    score_range,
+)
 
 EQUAL = {"speed": 1 / 3, "torque": 1 / 3, "cost": 1 / 3}
 WEIGHTS = {"speed": 0.4, "torque": 0.4, "cost": 0.2}
@@ -93,3 +103,35 @@ def test_constraint_ranks_last():
     cheap = Design("cheap", 6, 6, 4, WEIGHTS, rules)
     assert pricey.score > cheap.score
     assert [d.name for d in rank([pricey, cheap])] == ["cheap", "pricey"]
+
+
+def fake_input(monkeypatch, answers):
+    answers = iter(answers)
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+
+
+def test_read_constraints(monkeypatch):
+    # bad answers retried
+    fake_input(monkeypatch, ["y", "price", "Cost", "<", "<=", "12", "6", "maybe", "n"])
+    assert read_constraints() == (("cost", "<=", 6),)
+
+
+def test_no_constraints(monkeypatch):
+    fake_input(monkeypatch, ["n"])
+    assert read_constraints() == ()
+
+
+def test_whole_program(monkeypatch, capsys):
+    fake_input(monkeypatch, [
+        "2", "2", "1",           # weights
+        "y", "cost", "<=", "6",  # one rule
+        "n",
+        "2",                     # two designs
+        "pricey", "10", "10", "8",
+        "cheap", "6", "6", "4",
+    ])
+    main()
+    out = capsys.readouterr().out
+    assert out.index("Design: cheap") < out.index("Design: pricey")
+    assert "Breaks: cost <= 6" in out
+    assert "Added: cost <= 6" in out

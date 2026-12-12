@@ -12,11 +12,13 @@ All you need is Python 3.
 python main.py
 ```
 
-Enter a weight for speed, torque and cost (any numbers, like 2, 2, 1), then rate each design from 1 to 10. A higher cost rating means a more expensive design.
+Enter a weight for speed, torque and cost (any numbers, like 2, 2, 1). Then you can add rules a design has to meet, like cost <= 6 or speed >= 7, or type n to skip. Last, rate each design from 1 to 10. A higher cost rating means a more expensive design.
 
 ## How it works
 
 The weights get scaled so they add up to 1. Each design gets a raw score: speed and torque times their weights, minus cost times its weight. If torque is under 5, the design loses a point and fails the torque check. When the designs get ranked, any design that fails the torque check goes below every design that passes, even if its score is higher.
+
+You can also add your own constraints. A design that breaks one keeps its score, but it's marked "Fails your constraints", the output lists which rule it broke, and it ranks below every design that passes. I chose this over taking points off because there's no fair number of points for "too expensive", and in real design work an option that breaks a hard requirement is out no matter how good the rest of it is. It also keeps the score out of 100 the same as in the web version.
 
 The raw score then becomes a score out of 100. 0 is the worst design possible with your weights (speed 1, torque 1, cost 10) and 100 is the best (10, 10, 1). 75 or more counts as well-balanced and 50 or more as acceptable.
 
@@ -31,7 +33,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) and that inputs like "nan" get rejected. GitHub runs them on every push.
+The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, and one run of the whole program with made-up answers. GitHub runs them on every push.
 
 ## What I learned
 
@@ -42,6 +44,7 @@ When I came back to clean it up, I learned why global variables make code hard t
 ## To do
 
 - Save weight presets for different goals
+- Add constraints to the web version
 
 There's also a web version with sliders and a chart: [engineering-tradeoff-visualizer](https://github.com/tanaymishra1/engineering-tradeoff-visualizer).
 
