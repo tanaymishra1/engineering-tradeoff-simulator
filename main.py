@@ -12,8 +12,11 @@ TORQUE_PENALTY = 1
 WELL_BALANCED = 75
 ACCEPTABLE = 50
 
+# weight per property
+Weights = dict[str, float]
 
-def read_number(prompt):
+
+def read_number(prompt: str) -> float:
     while True:
         try:
             value = float(input(prompt))
@@ -27,7 +30,7 @@ def read_number(prompt):
         print("Please enter a regular number.")
 
 
-def user_input(prompt):
+def user_input(prompt: str) -> float:
     while True:
         value = read_number(prompt)
         if LOW <= value <= HIGH:
@@ -35,7 +38,7 @@ def user_input(prompt):
         print(f"Please enter a value between {LOW} and {HIGH}.")
 
 
-def read_design_count():
+def read_design_count() -> int:
     while True:
         try:
             count = int(input("How many designs would you like to evaluate? "))
@@ -47,7 +50,7 @@ def read_design_count():
         print("Please enter at least 1.")
 
 
-def read_weights():
+def read_weights() -> Weights:
     print("Enter weighting factors for the evaluation (does not need to add to 1):")
 
     while True:
@@ -72,7 +75,7 @@ def read_weights():
     }
 
 
-def score_range(weights):
+def score_range(weights: Weights) -> tuple[float, float]:
     best = (
         HIGH * weights["speed"] +
         HIGH * weights["torque"] -
@@ -88,7 +91,7 @@ def score_range(weights):
     return best, worst
 
 
-def ordinal(n):
+def ordinal(n: int) -> str:
     # 11th-13th
     if 11 <= n % 100 <= 13:
         return f"{n}th"
@@ -97,13 +100,14 @@ def ordinal(n):
 
 
 class Design:
-    def __init__(self, name, speed, torque, cost, weights):
+    def __init__(self, name: str, speed: float, torque: float, cost: float,
+                 weights: Weights) -> None:
         self.name = name
         self.speed = speed
         self.torque = torque
         self.cost = cost
         self.weights = weights
-        self.score = 0
+        self.score = 0.0
         self.evaluation = ""
         self.focus = ""
 
@@ -111,7 +115,7 @@ class Design:
         self.evaluate_tradeoff()
         self.find_design_focus()
 
-    def calculate_score(self):
+    def calculate_score(self) -> None:
         raw = (
             self.speed * self.weights["speed"] +
             self.torque * self.weights["torque"] -
@@ -126,7 +130,7 @@ class Design:
         best, worst = score_range(self.weights)
         self.score = (raw - worst) / (best - worst) * 100
 
-    def evaluate_tradeoff(self):
+    def evaluate_tradeoff(self) -> None:
         if self.torque < MIN_TORQUE:
             self.evaluation = "Fails minimum torque constraint."
         elif self.score >= WELL_BALANCED:
@@ -136,7 +140,7 @@ class Design:
         else:
             self.evaluation = "Not optimal trade-off."
 
-    def find_design_focus(self):
+    def find_design_focus(self) -> None:
         if self.speed > self.torque and self.speed > self.cost:
             self.focus = "Performance-focused (speed-driven)"
         elif self.torque > self.speed and self.torque > self.cost:
@@ -146,19 +150,19 @@ class Design:
         else:
             self.focus = "Balanced properties"
 
-    def display(self):
+    def display(self) -> None:
         print(f"Design: {self.name}")
         print(f" Score: {round(self.score, 1)} / 100")
         print(f" Evaluation: {self.evaluation}")
         print(f" Design Focus: {self.focus}\n")
 
 
-def rank(designs):
+def rank(designs: list[Design]) -> list[Design]:
     # passing designs first
     return sorted(designs, key=lambda d: (d.torque >= MIN_TORQUE, d.score), reverse=True)
 
 
-def main():
+def main() -> None:
     print("Engineering Trade-Off Simulator")
     print("This tool evaluates design choices using simplified engineering assumptions\n")
 
@@ -171,7 +175,7 @@ def main():
     print(f" Cost: {round(weights['cost'], 2)}\n")
 
     # designs
-    designs = []
+    designs: list[Design] = []
     amount_of_designs = read_design_count()
 
     for i in range(amount_of_designs):
