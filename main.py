@@ -15,6 +15,9 @@ ACCEPTABLE = 50
 # weight per property
 Weights = dict[str, float]
 
+# property, operator, limit
+Constraint = tuple[str, str, float]
+
 
 def read_number(prompt: str) -> float:
     while True:
@@ -91,6 +94,17 @@ def score_range(weights: Weights) -> tuple[float, float]:
     return best, worst
 
 
+def meets(value: float, operator: str, limit: float) -> bool:
+    if operator == ">=":
+        return value >= limit
+    return value <= limit
+
+
+def label(constraint: Constraint) -> str:
+    prop, operator, limit = constraint
+    return f"{prop} {operator} {limit:g}"
+
+
 def ordinal(n: int) -> str:
     # 11th-13th
     if 11 <= n % 100 <= 13:
@@ -101,17 +115,20 @@ def ordinal(n: int) -> str:
 
 class Design:
     def __init__(self, name: str, speed: float, torque: float, cost: float,
-                 weights: Weights) -> None:
+                 weights: Weights, constraints: tuple[Constraint, ...] = ()) -> None:
         self.name = name
         self.speed = speed
         self.torque = torque
         self.cost = cost
         self.weights = weights
+        self.constraints = constraints
+        self.broken: list[str] = []
         self.score = 0.0
         self.evaluation = ""
         self.focus = ""
 
         self.calculate_score()
+        self.check_constraints()
         self.evaluate_tradeoff()
         self.find_design_focus()
 
@@ -130,9 +147,21 @@ class Design:
         best, worst = score_range(self.weights)
         self.score = (raw - worst) / (best - worst) * 100
 
+    def check_constraints(self) -> None:
+        values = {"speed": self.speed, "torque": self.torque, "cost": self.cost}
+        self.broken = [
+            label(c) for c in self.constraints if not meets(values[c[0]], c[1], c[2])
+        ]
+
+    @property
+    def passes(self) -> bool:
+        return self.torque >= MIN_TORQUE and not self.broken
+
     def evaluate_tradeoff(self) -> None:
         if self.torque < MIN_TORQUE:
             self.evaluation = "Fails minimum torque constraint."
+        elif self.broken:
+            self.evaluation = "Fails your constraints."
         elif self.score >= WELL_BALANCED:
             self.evaluation = "Well-balanced trade-off."
         elif self.score >= ACCEPTABLE:
@@ -154,12 +183,15 @@ class Design:
         print(f"Design: {self.name}")
         print(f" Score: {round(self.score, 1)} / 100")
         print(f" Evaluation: {self.evaluation}")
-        print(f" Design Focus: {self.focus}\n")
+        print(f" Design Focus: {self.focus}")
+        if self.broken:
+            print(f" Breaks: {', '.join(self.broken)}")
+        print()
 
 
 def rank(designs: list[Design]) -> list[Design]:
     # passing designs first
-    return sorted(designs, key=lambda d: (d.torque >= MIN_TORQUE, d.score), reverse=True)
+    return sorted(designs, key=lambda d: (d.passes, d.score), reverse=True)
 
 
 def main() -> None:

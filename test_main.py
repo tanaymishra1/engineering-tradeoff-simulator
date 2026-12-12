@@ -1,6 +1,6 @@
 import pytest
 
-from main import Design, ordinal, rank, read_number, score_range
+from main import Design, label, meets, ordinal, rank, read_number, score_range
 
 EQUAL = {"speed": 1 / 3, "torque": 1 / 3, "cost": 1 / 3}
 WEIGHTS = {"speed": 0.4, "torque": 0.4, "cost": 0.2}
@@ -64,3 +64,32 @@ def test_rejects_nan_and_inf(monkeypatch):
     answers = iter(["nan", "inf", "-inf", "abc", "2"])
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
     assert read_number("Weight: ") == 2
+
+
+def test_meets():
+    assert meets(6, "<=", 6)
+    assert not meets(7, "<=", 6)
+    assert meets(7, ">=", 7)
+    assert not meets(6, ">=", 7)
+    # typed as 6.0
+    assert label(("cost", "<=", 6.0)) == "cost <= 6"
+    assert label(("speed", ">=", 7.5)) == "speed >= 7.5"
+
+
+def test_constraint_keeps_score():
+    plain = Design("A", 8, 6, 7, WEIGHTS)
+    limited = Design("A", 8, 6, 7, WEIGHTS, (("cost", "<=", 6), ("speed", ">=", 7)))
+    assert limited.score == pytest.approx(plain.score)
+    assert limited.broken == ["cost <= 6"]
+    assert limited.evaluation == "Fails your constraints."
+    assert not limited.passes
+    assert plain.passes
+
+
+def test_constraint_ranks_last():
+    rules = (("cost", "<=", 6),)
+    # higher score
+    pricey = Design("pricey", 10, 10, 8, WEIGHTS, rules)
+    cheap = Design("cheap", 6, 6, 4, WEIGHTS, rules)
+    assert pricey.score > cheap.score
+    assert [d.name for d in rank([pricey, cheap])] == ["cheap", "pricey"]
