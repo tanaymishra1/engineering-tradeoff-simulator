@@ -24,7 +24,7 @@ The raw score then becomes a score out of 100. 0 is the worst design possible wi
 
 The first version just used the raw score with a cutoff of 6 for "well-balanced". With equal weights the best possible score was about 6.3, so almost nothing ever got that rating. Switching to a score out of 100 fixed that.
 
-Design focus is based on the ratings. A design is speed-driven if speed is its highest rating, torque-driven if torque is, cost-efficient if speed and torque tie and cost is lower, and balanced otherwise. The web version uses the same rule.
+Design focus shows which property adds the most to the score once your weights are applied. Speed and torque count as their rating times their weight. Cost counts as how cheap the design is (11 minus the cost rating, so a cost of 1 counts as 10) times its weight. If the top two are within 5% of each other, the design is called balanced. The first version compared the raw ratings instead, so an expensive design with speed 10, torque 10 and cost 8 got called "cost-efficient" just because 8 was its lowest number. The web version uses the same rule.
 
 ## Tests
 

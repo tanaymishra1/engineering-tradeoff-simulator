@@ -127,6 +127,31 @@ def label(constraint: Constraint) -> str:
     return f"{prop} {operator} {limit:g}"
 
 
+# close enough to tie
+TIE_SHARE = 0.05
+
+FOCUS_LABELS = {
+    "speed": "Performance-focused (speed-driven)",
+    "torque": "Power-focused (torque-driven)",
+    "cost": "Cost-efficient",
+}
+
+
+def find_focus(speed: float, torque: float, cost: float, weights: Weights) -> str:
+    # what each adds
+    parts = {
+        "speed": speed * weights["speed"],
+        "torque": torque * weights["torque"],
+        # cheapness, 1-10
+        "cost": (LOW + HIGH - cost) * weights["cost"],
+    }
+    ranked = sorted(parts, key=lambda k: parts[k], reverse=True)
+    top, second = parts[ranked[0]], parts[ranked[1]]
+    if top - second <= TIE_SHARE * top:
+        return "Balanced properties"
+    return FOCUS_LABELS[ranked[0]]
+
+
 def ordinal(n: int) -> str:
     # 11th-13th
     if 11 <= n % 100 <= 13:
@@ -192,14 +217,7 @@ class Design:
             self.evaluation = "Not optimal trade-off."
 
     def find_design_focus(self) -> None:
-        if self.speed > self.torque and self.speed > self.cost:
-            self.focus = "Performance-focused (speed-driven)"
-        elif self.torque > self.speed and self.torque > self.cost:
-            self.focus = "Power-focused (torque-driven)"
-        elif self.cost < self.speed and self.cost < self.torque:
-            self.focus = "Cost-efficient"
-        else:
-            self.focus = "Balanced properties"
+        self.focus = find_focus(self.speed, self.torque, self.cost, self.weights)
 
     def display(self) -> None:
         print(f"Design: {self.name}")

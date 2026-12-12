@@ -50,9 +50,20 @@ def test_cutoffs():
 
 def test_focus():
     assert Design("x", 10, 9, 5, EQUAL).focus == "Performance-focused (speed-driven)"
-    assert Design("x", 5, 8, 3, EQUAL).focus == "Power-focused (torque-driven)"
+    assert Design("x", 5, 9, 6, EQUAL).focus == "Power-focused (torque-driven)"
     assert Design("x", 6, 6, 2, EQUAL).focus == "Cost-efficient"
-    assert Design("x", 5, 5, 5, EQUAL).focus == "Balanced properties"
+    assert Design("x", 5, 5, 6, EQUAL).focus == "Balanced properties"
+
+
+def test_focus_expensive_not_cheap():
+    # old rule bug
+    assert Design("x", 10, 10, 8, EQUAL).focus == "Balanced properties"
+
+
+def test_focus_uses_weights():
+    torque_heavy = {"speed": 0.2, "torque": 0.6, "cost": 0.2}
+    assert Design("x", 8, 6, 5, torque_heavy).focus == "Power-focused (torque-driven)"
+    assert Design("x", 8, 6, 5, EQUAL).focus == "Performance-focused (speed-driven)"
 
 
 def test_ordinal():
