@@ -14,6 +14,8 @@ from main import (
     read_constraints,
     read_number,
     score_range,
+    shifted,
+    stable_range,
 )
 
 EQUAL = {"speed": 1 / 3, "torque": 1 / 3, "cost": 1 / 3}
@@ -150,6 +152,7 @@ def test_whole_program(monkeypatch, capsys):
     assert out.index("Design: cheap") < out.index("Design: pricey")
     assert "Breaks: cost <= 6" in out
     assert "Added: cost <= 6" in out
+    assert "Weight check" in out
 
 
 def test_dominates():
@@ -184,3 +187,29 @@ def test_best_score_is_on_front():
         front = mark_pareto(designs)
         best = max(designs, key=lambda d: d.score)
         assert any(d.score == best.score for d in front)
+
+
+def test_shifted():
+    new = shifted({"speed": 0.5, "torque": 0.3, "cost": 0.2}, "speed", 0.8)
+    assert new["torque"] == pytest.approx(0.12)
+    assert new["cost"] == pytest.approx(0.08)
+    # others were zero
+    even = shifted({"speed": 1.0, "torque": 0.0, "cost": 0.0}, "speed", 0.5)
+    assert even["torque"] == pytest.approx(0.25)
+
+
+def test_stable_range():
+    weights = {"speed": 0.5, "torque": 0.3, "cost": 0.2}
+    # A wins when speed outweighs torque
+    designs = [Design("A", 10, 5, 5, weights), Design("B", 5, 10, 5, weights)]
+    assert stable_range(designs, weights, "speed") == (0.38, 1.0)
+    assert stable_range(designs, weights, "torque") == (0.0, 0.41)
+    assert stable_range(designs, weights, "cost") == (0.0, 1.0)
+
+
+def test_stable_range_keeps_constraints():
+    weights = {"speed": 0.5, "torque": 0.3, "cost": 0.2}
+    rules = (("cost", "<=", 6),)
+    # A always fails
+    designs = [Design("A", 10, 5, 7, weights, rules), Design("B", 5, 10, 5, weights, rules)]
+    assert stable_range(designs, weights, "speed") == (0.0, 1.0)

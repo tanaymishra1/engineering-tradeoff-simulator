@@ -28,6 +28,8 @@ Design focus shows which property adds the most to the score once your weights a
 
 After ranking, the program also finds the Pareto frontier: the designs that no other design dominates. One design dominates another if it's at least as good on speed, torque and cost and better on at least one. A dominated design can never have the top score, whatever weights you pick, so the weights only decide between designs on the frontier. The output lists the frontier at the end and says which designs dominate each one that isn't on it.
 
+Last, the program checks how much 1st place depends on your weights. For each weight, it tries every value from 0 to 1 in steps of 0.01, keeps the other two weights in the same ratio to each other, and reports the range where the same design stays 1st. A narrow range means the winner depends a lot on exactly how you set that weight. A range from 0 to 1 means that weight doesn't change the winner at all.
+
 ## Tests
 
 ```
@@ -35,7 +37,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, the Pareto frontier (including a check on 300 random sets of designs that the top score is always on the frontier), and one run of the whole program with made-up answers. GitHub runs them on every push.
+The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, the Pareto frontier (including a check on 300 random sets of designs that the top score is always on the frontier), the weight check, and one run of the whole program with made-up answers. GitHub runs them on every push.
 
 ## What I learned
 

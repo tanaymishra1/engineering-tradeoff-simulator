@@ -251,6 +251,35 @@ def rank(designs: list[Design]) -> list[Design]:
     return sorted(designs, key=lambda d: (d.passes, d.score), reverse=True)
 
 
+def shifted(weights: Weights, key: str, value: float) -> Weights:
+    # others keep ratio
+    others = [k for k in weights if k != key]
+    rest = sum(weights[k] for k in others)
+    new = {key: value}
+    for k in others:
+        share = weights[k] / rest if rest else 1 / len(others)
+        new[k] = (1 - value) * share
+    return new
+
+
+def winner(designs: list[Design], weights: Weights) -> str:
+    redone = [Design(d.name, d.speed, d.torque, d.cost, weights, d.constraints)
+              for d in designs]
+    return rank(redone)[0].name
+
+
+def stable_range(designs: list[Design], weights: Weights, key: str) -> tuple[float, float]:
+    # 0.01 steps
+    start = round(weights[key] * 100)
+    first = winner(designs, weights)
+    low = high = start
+    while low > 0 and winner(designs, shifted(weights, key, (low - 1) / 100)) == first:
+        low -= 1
+    while high < 100 and winner(designs, shifted(weights, key, (high + 1) / 100)) == first:
+        high += 1
+    return low / 100, high / 100
+
+
 def main() -> None:
     print("Engineering Trade-Off Simulator")
     print("This tool evaluates design choices using simplified engineering assumptions\n")
@@ -303,6 +332,16 @@ def main() -> None:
         print(f" Pareto frontier: {names}")
         print("  (designs no other design dominates, meaning no other is at least")
         print("  as good on speed, torque and cost and better on at least one)")
+        print("\nWeight check (how far each weight can move before 1st place changes):")
+        for key in ("speed", "torque", "cost"):
+            low, high = stable_range(designs, weights, key)
+            now = round(weights[key], 2)
+            if low == 0 and high == 1:
+                print(f" {key.title()}: {designs[0].name} stays 1st at any {key} weight")
+            else:
+                print(f" {key.title()}: now {now:.2f}, {designs[0].name} stays 1st "
+                      f"from {low:.2f} to {high:.2f}")
+
 
 
 if __name__ == "__main__":
