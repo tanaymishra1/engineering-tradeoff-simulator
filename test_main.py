@@ -1,9 +1,13 @@
+import random
+
 import pytest
 
 from main import (
     Design,
+    dominates,
     label,
     main,
+    mark_pareto,
     meets,
     ordinal,
     rank,
@@ -146,3 +150,37 @@ def test_whole_program(monkeypatch, capsys):
     assert out.index("Design: cheap") < out.index("Design: pricey")
     assert "Breaks: cost <= 6" in out
     assert "Added: cost <= 6" in out
+
+
+def test_dominates():
+    a = Design("a", 8, 8, 4, EQUAL)
+    assert dominates(a, Design("b", 7, 8, 5, EQUAL))
+    # cheaper only
+    assert dominates(a, Design("b2", 8, 8, 5, EQUAL))
+    # equal isn't beaten
+    assert not dominates(a, Design("c", 8, 8, 4, EQUAL))
+    # trade-off
+    assert not dominates(a, Design("d", 9, 2, 9, EQUAL))
+
+
+def test_pareto_front():
+    a = Design("a", 9, 5, 7, EQUAL)
+    b = Design("b", 5, 9, 7, EQUAL)
+    c = Design("c", 5, 5, 7, EQUAL)
+    front = mark_pareto([a, b, c])
+    assert [d.name for d in front] == ["a", "b"]
+    assert c.beaten_by == ["a", "b"]
+    assert a.beaten_by == []
+
+
+def test_best_score_is_on_front():
+    # any weights
+    rng = random.Random(0)
+    for _ in range(300):
+        raw = [rng.randint(1, 10) for _ in range(3)]
+        weights = {k: v / sum(raw) for k, v in zip(("speed", "torque", "cost"), raw, strict=True)}
+        designs = [Design(str(i), *(rng.randint(1, 10) for _ in range(3)), weights)
+                   for i in range(5)]
+        front = mark_pareto(designs)
+        best = max(designs, key=lambda d: d.score)
+        assert any(d.score == best.score for d in front)

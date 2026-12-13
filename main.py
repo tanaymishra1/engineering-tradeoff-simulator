@@ -170,6 +170,7 @@ class Design:
         self.weights = weights
         self.constraints = constraints
         self.broken: list[str] = []
+        self.beaten_by: list[str] = []
         self.score = 0.0
         self.evaluation = ""
         self.focus = ""
@@ -226,7 +227,23 @@ class Design:
         print(f" Design Focus: {self.focus}")
         if self.broken:
             print(f" Breaks: {', '.join(self.broken)}")
+        if self.beaten_by:
+            print(f" Dominated by: {', '.join(self.beaten_by)}")
         print()
+
+
+def dominates(a: Design, b: Design) -> bool:
+    # at least as good
+    no_worse = a.speed >= b.speed and a.torque >= b.torque and a.cost <= b.cost
+    better = a.speed > b.speed or a.torque > b.torque or a.cost < b.cost
+    return no_worse and better
+
+
+def mark_pareto(designs: list[Design]) -> list[Design]:
+    for d in designs:
+        d.beaten_by = [o.name for o in designs if dominates(o, d)]
+    # nobody beats these
+    return [d for d in designs if not d.beaten_by]
 
 
 def rank(designs: list[Design]) -> list[Design]:
@@ -269,6 +286,7 @@ def main() -> None:
         print("\nDesign Evaluation")
         designs[0].display()
     else:
+        front = mark_pareto(designs)
         designs = rank(designs)
 
         print("\nDesign Rankings:")
@@ -281,6 +299,10 @@ def main() -> None:
         print(f" Highest Score: {round(max(scores), 1)}")
         print(f" Average Score: {round(sum(scores) / len(scores), 1)}")
         print(f" Score Range: {round(max(scores) - min(scores), 1)}")
+        names = ", ".join(d.name for d in front)
+        print(f" Pareto frontier: {names}")
+        print("  (designs no other design dominates, meaning no other is at least")
+        print("  as good on speed, torque and cost and better on at least one)")
 
 
 if __name__ == "__main__":

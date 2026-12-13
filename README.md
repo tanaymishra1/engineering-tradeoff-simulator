@@ -26,6 +26,8 @@ The first version just used the raw score with a cutoff of 6 for "well-balanced"
 
 Design focus shows which property adds the most to the score once your weights are applied. Speed and torque count as their rating times their weight. Cost counts as how cheap the design is (11 minus the cost rating, so a cost of 1 counts as 10) times its weight. If the top two are within 5% of each other, the design is called balanced. The first version compared the raw ratings instead, so an expensive design with speed 10, torque 10 and cost 8 got called "cost-efficient" just because 8 was its lowest number. The web version uses the same rule.
 
+After ranking, the program also finds the Pareto frontier: the designs that no other design dominates. One design dominates another if it's at least as good on speed, torque and cost and better on at least one. A dominated design can never have the top score, whatever weights you pick, so the weights only decide between designs on the frontier. The output lists the frontier at the end and says which designs dominate each one that isn't on it.
+
 ## Tests
 
 ```
@@ -33,7 +35,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, and one run of the whole program with made-up answers. GitHub runs them on every push.
+The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, the Pareto frontier (including a check on 300 random sets of designs that the top score is always on the frontier), and one run of the whole program with made-up answers. GitHub runs them on every push.
 
 ## What I learned
 
