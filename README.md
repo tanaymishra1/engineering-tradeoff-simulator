@@ -48,8 +48,7 @@ When I came back to clean it up, I learned why global variables make code hard t
 ## To do
 
 - Save weight presets for different goals
-- Add constraints to the web version
 
-There's also a web version with sliders and a chart: [engineering-tradeoff-visualizer](https://github.com/tanaymishra1/engineering-tradeoff-visualizer).
+There's also a web version with sliders, a chart and the same constraints: [engineering-tradeoff-visualizer](https://github.com/tanaymishra1/engineering-tradeoff-visualizer).
 
 MIT license.
