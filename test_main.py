@@ -11,6 +11,7 @@ from main import (
     meets,
     ordinal,
     rank,
+    read_name,
     read_constraints,
     read_number,
     score_range,
@@ -125,6 +126,16 @@ def test_constraint_ranks_last():
 def fake_input(monkeypatch, answers):
     answers = iter(answers)
     monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+
+
+def test_read_name(monkeypatch, capsys):
+    taken = {"fast"}
+    fake_input(monkeypatch, ["", "   ", "Fast", " FAST ", "  budget "])
+    assert read_name(taken) == "budget"
+    out = capsys.readouterr().out
+    assert out.count("Please enter a name.") == 2
+    assert out.count("already used") == 2
+    assert taken == {"fast", "budget"}
 
 
 def test_read_constraints(monkeypatch):

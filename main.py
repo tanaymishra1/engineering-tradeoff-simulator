@@ -88,6 +88,18 @@ def read_choice(prompt: str, options: tuple[str, ...]) -> str:
         print(f"Please type one of: {', '.join(options)}.")
 
 
+def read_name(taken: set[str]) -> str:
+    while True:
+        name = input("Enter design name: ").strip()
+        if not name:
+            print("Please enter a name.")
+        elif name.lower() in taken:
+            print("That name is already used. Please pick another.")
+        else:
+            taken.add(name.lower())
+            return name
+
+
 def read_constraints() -> tuple[Constraint, ...]:
     constraints: list[Constraint] = []
     print("\nYou can add rules a design must meet, like cost <= 6.")
@@ -300,11 +312,12 @@ def main() -> None:
 
     # designs
     designs: list[Design] = []
+    taken: set[str] = set()
     amount_of_designs = read_design_count()
 
     for i in range(amount_of_designs):
         print(f"\nDesign {i + 1}")
-        name = input("Enter design name: ")
+        name = read_name(taken)
 
         speed = user_input(f"Enter speed rating ({LOW}-{HIGH}): ")
         torque = user_input(f"Enter torque rating ({LOW}-{HIGH}): ")

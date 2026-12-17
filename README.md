@@ -37,7 +37,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, the constraints, the Pareto frontier (including a check on 300 random sets of designs that the top score is always on the frontier), the weight check, and one run of the whole program with made-up answers. GitHub runs them on every push.
+The tests check the scoring, the torque rule, the ranking, the design focus, the place names (1st, 2nd, 11th, 21st and so on) that inputs like "nan" get rejected, that blank or repeated design names get rejected, the constraints, the Pareto frontier (including a check on 300 random sets of designs that the top score is always on the frontier), the weight check, and one run of the whole program with made-up answers. GitHub runs them on every push.
 
 ## What I learned
 
