@@ -6,7 +6,7 @@ I got the idea from robotics, where making one thing better usually makes someth
 
 ## How to run
 
-All you need is Python 3.
+All you need is Python 3.9 or newer.
 
 ```
 python main.py

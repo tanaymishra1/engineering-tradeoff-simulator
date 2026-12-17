@@ -202,7 +202,7 @@ def test_best_score_is_on_front():
     rng = random.Random(0)
     for _ in range(300):
         raw = [rng.randint(1, 10) for _ in range(3)]
-        weights = {k: v / sum(raw) for k, v in zip(("speed", "torque", "cost"), raw, strict=True)}
+        weights = {k: raw[i] / sum(raw) for i, k in enumerate(("speed", "torque", "cost"))}
         rules = ((rng.choice(("speed", "torque", "cost")), rng.choice(("<=", ">=")),
                   float(rng.randint(1, 10))),)
         designs = [Design(str(i), *(rng.randint(1, 10) for _ in range(3)), weights, rules)
