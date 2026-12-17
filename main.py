@@ -240,10 +240,12 @@ def dominates(a: Design, b: Design) -> bool:
 
 
 def mark_pareto(designs: list[Design]) -> list[Design]:
-    for d in designs:
-        d.beaten_by = [o.name for o in designs if dominates(o, d)]
+    # passing designs only
+    pool = [d for d in designs if d.passes] or designs
+    for d in pool:
+        d.beaten_by = [o.name for o in pool if dominates(o, d)]
     # nobody beats these
-    return [d for d in designs if not d.beaten_by]
+    return [d for d in pool if not d.beaten_by]
 
 
 def rank(designs: list[Design]) -> list[Design]:
@@ -332,6 +334,10 @@ def main() -> None:
         print(f" Pareto frontier: {names}")
         print("  (designs no other design dominates, meaning no other is at least")
         print("  as good on speed, torque and cost and better on at least one)")
+        if any(d.passes for d in designs):
+            print("  Only designs that pass every rule are compared.")
+        else:
+            print("  No design passes every rule, so all designs are compared.")
         print("\nWeight check (how far each weight can move before 1st place changes):")
         for key in ("speed", "torque", "cost"):
             low, high = stable_range(designs, weights, key)

@@ -176,16 +176,40 @@ def test_pareto_front():
     assert a.beaten_by == []
 
 
+def test_front_ignores_failing_designs():
+    rules = (("speed", "<=", 8.0),)
+    too_fast = Design("too fast", 10, 10, 5, EQUAL, rules)
+    ok = Design("ok", 6, 6, 5, EQUAL, rules)
+    weak = Design("weak", 7, 3, 2, EQUAL, rules)
+    # breaks a rule
+    assert dominates(too_fast, ok) and not too_fast.passes
+    front = mark_pareto([too_fast, ok, weak])
+    assert [d.name for d in front] == ["ok"]
+    assert ok.beaten_by == []
+    assert too_fast.beaten_by == [] and weak.beaten_by == []
+
+
+def test_front_when_nothing_passes():
+    rules = (("cost", "<=", 2.0),)
+    a = Design("a", 9, 9, 5, EQUAL, rules)
+    b = Design("b", 5, 5, 5, EQUAL, rules)
+    assert [d.name for d in mark_pareto([a, b])] == ["a"]
+    assert b.beaten_by == ["a"]
+
+
 def test_best_score_is_on_front():
     # any weights
     rng = random.Random(0)
     for _ in range(300):
         raw = [rng.randint(1, 10) for _ in range(3)]
         weights = {k: v / sum(raw) for k, v in zip(("speed", "torque", "cost"), raw, strict=True)}
-        designs = [Design(str(i), *(rng.randint(1, 10) for _ in range(3)), weights)
+        rules = ((rng.choice(("speed", "torque", "cost")), rng.choice(("<=", ">=")),
+                  float(rng.randint(1, 10))),)
+        designs = [Design(str(i), *(rng.randint(1, 10) for _ in range(3)), weights, rules)
                    for i in range(5)]
         front = mark_pareto(designs)
-        best = max(designs, key=lambda d: d.score)
+        # 1st place
+        best = rank(designs)[0]
         assert any(d.score == best.score for d in front)
 
 
